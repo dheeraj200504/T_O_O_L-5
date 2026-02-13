@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Flexbox Generator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #6b7280;
+            --bg-light: #f8f9fa;
+            --border-color: #dee2e6;
+            --item-bg: #e5e7eb;
+            --item-text: #1f2937;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            padding: 1rem 0;
+        }
+
+        .navbar-brand {
+            font-weight: 600;
+            font-size: 1.3rem;
+            color: var(--primary-color) !important;
+        }
+
+        .main-container {
+            max-width: 1600px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .preview-section {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--bg-light);
+        }
+
+        .preview-header h5 {
+            font-weight: 600;
+            color: #333;
+            margin: 0;
+            font-size: 1.25rem;
+        }
+
+        .preview-actions button {
+            margin-left: 0.5rem;
+        }
+
+        .btn-primary-custom {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary-custom:hover {
+            background: #4338ca;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary-custom {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary-custom:hover {
+            background: #4b5563;
+        }
+
+        /* Item Margin and Width Controls */
+        .controls-top {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .control-box {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .control-box label {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .control-box input {
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            padding: 0.625rem 0.875rem;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        .control-box input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        /* Flexbox Container Preview */
+        .flex-container-preview {
+            border: 3px solid #9ca3af;
+            border-radius: 8px;
+            min-height: 500px;
+            padding: 1rem;
+            background: white;
+            display: flex;
+            position: relative;
+            overflow: auto;
+        }
+
+        /* Flex Items - CRITICAL: Fixed dimensions exactly like video */
+        .flex-item {
+            background: var(--item-bg);
+            color: var(--item-text);
+            border-radius: 0;
+            padding: 0.75rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: block;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            /* IMPORTANT: These prevent flex from changing size */
+            flex-shrink: 0 !important;
+            flex-grow: 0 !important;
+            flex-basis: auto !important;
+        }
+
+        .flex-item:hover {
+            background: #d1d5db;
+        }
+
+        .flex-item.selected {
+            outline: 2px solid var(--primary-color);
+            outline-offset: -2px;
+        }
+
+        .flex-item .remove-btn {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 18px;
+            height: 18px;
+            border-radius: 0;
+            background: transparent;
+            color: #6b7280;
+            border: none;
+            font-size: 18px;
+            font-weight: 400;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            line-height: 1;
+            padding: 0;
+        }
+
+        .flex-item:hover .remove-btn {
+            color: #374151;
+        }
+
+        .flex-item .remove-btn:hover {
+            color: #dc2626;
+        }
+
+        /* Controls Section */
+        .controls-section {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .control-group {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--bg-light);
+        }
+
+        .control-group:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .control-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .control-label i {
+            color: var(--primary-color);
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .button-group .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .button-group .btn:not(.active) {
+            background: var(--bg-light);
+            color: #495057;
+            border: 1px solid var(--border-color);
+        }
+
+        .button-group .btn:not(.active):hover {
+            background: #e9ecef;
+        }
+
+        .button-group .btn.active {
+            background: var(--primary-color);
+            color: white;
+            border: 1px solid var(--primary-color);
+        }
+
+        .slider-control {
+            margin-top: 0.75rem;
+        }
+
+        .slider-control input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--bg-light);
+            outline: none;
+        }
+
+        .slider-control input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .slider-control input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            border: none;
+        }
+
+        .slider-value {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+            color: #6c757d;
+        }
+
+        .code-section {
+            background: white;
+            border-radius: 12px;
+            padding: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .code-tabs {
+            display: flex;
+            background: var(--bg-light);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .code-tab {
+            padding: 1rem 2rem;
+            background: transparent;
+            border: none;
+            font-weight: 600;
+            color: #6c757d;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .code-tab.active {
+            color: var(--primary-color);
+            background: white;
+        }
+
+        .code-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--primary-color);
+        }
+
+        .code-content {
+            display: none;
+            padding: 0;
+        }
+
+        .code-content.active {
+            display: block;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background: #f8f9fa;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .code-header h6 {
+            margin: 0;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .copy-btn {
+            padding: 0.4rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 1.5rem;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            overflow-x: auto;
+            max-height: 400px;
+            margin: 0;
+        }
+
+        .code-block .keyword { color: #ff79c6; }
+        .code-block .property { color: #50fa7b; }
+        .code-block .value { color: #f1fa8c; }
+        .code-block .selector { color: #8be9fd; }
+
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .custom-toast {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            animation: slideIn 0.3s ease;
+            margin-bottom: 0.5rem;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .item-properties-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .item-properties-panel.hidden {
+            display: none;
+        }
+
+        .input-group-text {
+            min-width: 60px;
+        }
+
+        @media (max-width: 768px) {
+            .controls-top {
+                grid-template-columns: 1fr;
+            }
+
+            .preview-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container-fluid">
+            <span class="navbar-brand">
+                <i class="bi bi-layout-three-columns"></i> CSS Flexbox Generator
+            </span>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-primary btn-sm" onclick="resetAll()">
+                    <i class="bi bi-arrow-clockwise"></i> Reset
+                </button>
+                <button class="btn btn-outline-success btn-sm" onclick="exportCode()">
+                    <i class="bi bi-download"></i> Export
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="row">
+            <!-- Left Column: Preview -->
+            <div class="col-lg-7">
+                <div class="preview-section">
+                    <div class="preview-header">
+                        <h5>Flexbox Preview</h5>
+                        <div class="preview-actions">
+                            <button class="btn btn-primary-custom" onclick="addFlexItem()">
+                                <i class="bi bi-plus-circle"></i> Add Flex Item
+                            </button>
+                            <button class="btn btn-secondary-custom" onclick="resetItems()">
+                                <i class="bi bi-arrow-counterclockwise"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Item Controls -->
+                    <div class="controls-top">
+                        <div class="control-box">
+                            <label>Item Margin</label>
+                            <input type="text" id="itemMarginInput" value="4px" oninput="updateItemMargin(this.value)">
+                        </div>
+                        <div class="control-box">
+                            <label>Item Width</label>
+                            <input type="text" id="itemWidthInput" value="61px" oninput="updateItemWidth(this.value)">
+                        </div>
+                    </div>
+
+                    <div class="flex-container-preview" id="flexContainer">
+                        <div class="flex-item" data-item="1" onclick="selectItem(this)">
+                            Item 1
+                            <button class="remove-btn" onclick="removeItem(event, this)">×</button>
+                        </div>
+                        <div class="flex-item" data-item="2" onclick="selectItem(this)">
+                            Item 2
+                            <button class="remove-btn" onclick="removeItem(event, this)">×</button>
+                        </div>
+                        <div class="flex-item" data-item="3" onclick="selectItem(this)">
+                            Item 3
+                            <button class="remove-btn" onclick="removeItem(event, this)">×</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Item Properties Panel -->
+                <div class="item-properties-panel hidden" id="itemPropertiesPanel">
+                    <h5 class="mb-3"><i class="bi bi-box"></i> Flex Item Properties</h5>
+                    <p class="text-muted small mb-3">Properties for: <strong id="selectedItemLabel">-</strong></p>
+
+                    <div class="control-group">
+                        <label class="control-label">
+                            <i class="bi bi-arrows-expand"></i> Order
+                        </label>
+                        <input type="number" class="form-control" id="itemOrder" value="0" onchange="updateItemProperty('order', this.value)">
+                    </div>
+
+                    <div class="control-group">
+                        <label class="control-label">
+                            <i class="bi bi-arrows-expand"></i> Flex Grow
+                        </label>
+                        <input type="number" class="form-control" id="itemGrow" value="0" min="0" onchange="updateItemProperty('flexGrow', this.value)">
+                    </div>
+
+                    <div class="control-group">
+                        <label class="control-label">
+                            <i class="bi bi-arrows-collapse"></i> Flex Shrink
+                        </label>
+                        <input type="number" class="form-control" id="itemShrink" value="0" min="0" onchange="updateItemProperty('flexShrink', this.value)">
+                    </div>
+
+                    <div class="control-group">
+                        <label class="control-label">
+                            <i class="bi bi-rulers"></i> Flex Basis
+                        </label>
+                        <input type="text" class="form-control" id="itemBasis" value="auto" onchange="updateItemProperty('flexBasis', this.value)">
+                    </div>
+
+                    <div class="control-group">
+                        <label class="control-label">
+                            <i class="bi bi-align-start"></i> Align Self
+                        </label>
+                        <div class="button-group">
+                            <button class="btn active" onclick="setItemProperty('alignSelf', 'auto')">auto</button>
+                            <button class="btn" onclick="setItemProperty('alignSelf', 'flex-start')">flex-start</button>
+                            <button class="btn" onclick="setItemProperty('alignSelf', 'flex-end')">flex-end</button>
+                            <button class="btn" onclick="setItemProperty('alignSelf', 'center')">center</button>
+                            <button class="btn" onclick="setItemProperty('alignSelf', 'baseline')">baseline</button>
+                            <button class="btn" onclick="setItemProperty('alignSelf', 'stretch')">stretch</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Code Section -->
+                <div class="code-section">
+                    <div class="code-tabs">
+                        <button class="code-tab active" onclick="switchTab('css')">CSS</button>
+                        <button class="code-tab" onclick="switchTab('html')">HTML</button>
+                    </div>
+                    <div class="code-content active" id="cssCode">
+                        <div class="code-header">
+                            <h6>CSS Code</h6>
+                            <button class="btn btn-primary btn-sm copy-btn" onclick="copyCode('css')">
+                                <i class="bi bi-clipboard"></i> Copy
+                            </button>
+                        </div>
+                        <pre class="code-block" id="cssCodeBlock"></pre>
+                    </div>
+                    <div class="code-content" id="htmlCode">
+                        <div class="code-header">
+                            <h6>HTML Code</h6>
+                            <button class="btn btn-primary btn-sm copy-btn" onclick="copyCode('html')">
+                                <i class="bi bi-clipboard"></i> Copy
+                            </button>
+                        </div>
+                        <pre class="code-block" id="htmlCodeBlock"></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Controls -->
+            <div class="col-lg-5">
+                <div class="controls-section">
+                    <h5 class="mb-4"><i class="bi bi-sliders"></i> Flex Container Properties</h5>
+
+                    <!-- Display Property -->
+                    <div class="control-group">
+                        <label class="control-label">
+                            <i class="bi bi-display"></i> Display Property
+                        </label>
+                        <div class="button-group">
+                            <button class="btn active" onclick="setProperty('display', 'flex')">flex</button>
+                            <button class="btn" onclick="setProperty('display', 'inline-flex')">inline-flex</button>
+                        </div>
+                    </div>
+
+                    <!-- Flex Direction -->
+                    <div class="control-group">
+                        <label class="control-label">
+                            <i class="bi bi-arrow-right"></i> Flex Direction
+                        </label>
+                        <div class="button-group">
+                            <button class="btn active" onclick="setProperty('flexDirection', 'row')">row</button>
+                            <button class="btn" onclick="setProperty('flexDirection', 'row-reverse')">row-reverse</button>
+                            <button class="btn" onclick="setProperty('flexDirection', 'column')">column</button>
+                            <button class="btn" onclick="setProperty('flexDirection', 'column-reverse')">column-reverse</button>
+                        </div>
+                    </div>
+
+                    <!-- Flex Wrap -->
+                    <div class="control-group">
+                        <label class="control-label">
+                            <i class="bi bi-arrow-repeat"></i> Flex Wrap
+                        </label>
+                        <div class="button-group">
+                            <button class="btn active" onclick="setProperty('flexWrap', 'nowrap')">nowrap</button>
+                            <button class="btn" onclick="setProperty('flexWrap', 'wrap')">wrap</button>
+                            <button class="btn" onclick="setProperty('flexWrap', 'wrap-reverse')">wrap-reverse</button>
+                        </div>
+                    </div>
+
+                    <!-- Justify Content -->
+                    <div class="control-group">
+                        <label class="control-label">
+                            <i class="bi bi-distribute-horizontal"></i> Justify Content
+                        </label>
+                        <div class="button-group">
+                            <button class="btn active" onclick="setProperty('justifyContent', 'normal')">normal</button>
+                            <button class="btn" onclick="setProperty('justifyContent', 'flex-start')">flex-start</button>
+                            <button class="btn" onclick="setProperty('justifyContent', 'flex-end')">flex-end</button>
+                            <button class="btn" onclick="setProperty('justifyContent', 'center')">center</button>
+                            <button class="btn" onclick="setProperty('justifyContent', 'space-between')">space-between</button>
+                            <button class="btn" onclick="setProperty('justifyContent', 'space-around')">space-around</button>
+                            <button class="btn" onclick="setProperty('justifyContent', 'space-evenly')">space-evenly</button>
+                        </div>
+                    </div>
+
+                    <!-- Align Items -->
+                    <div class="control-group">
+                        <label class="control-label">
+                            <i class="bi bi-distribute-vertical"></i> Align Items
+                        </label>
+                        <div class="button-group">
+                            <button class="btn active" onclick="setProperty('alignItems', 'normal')">normal</button>
+                            <button class="btn" onclick="setProperty('alignItems', 'flex-start')">flex-start</button>
+                            <button class="btn" onclick="setProperty('alignItems', 'flex-end')">flex-end</button>
+                            <button class="btn" onclick="setProperty('alignItems', 'center')">center</button>
+                            <button class="btn" onclick="setProperty('alignItems', 'baseline')">baseline</button>
+                            <button class="btn" onclick="setProperty('alignItems', 'stretch')">stretch</button>
+                        </div>
+                    </div>
+
+                    <!-- Align Content -->
+                    <div class="control-group">
+                        <label class="control-label">
+                            <i class="bi bi-align-middle"></i> Align Content
+                        </label>
+                        <div class="button-group">
+                            <button class="btn active" onclick="setProperty('alignContent', 'normal')">normal</button>
+                            <button class="btn" onclick="setProperty('alignContent', 'flex-start')">flex-start</button>
+                            <button class="btn" onclick="setProperty('alignContent', 'flex-end')">flex-end</button>
+                            <button class="btn" onclick="setProperty('alignContent', 'center')">center</button>
+                            <button class="btn" onclick="setProperty('alignContent', 'space-between')">space-between</button>
+                            <button class="btn" onclick="setProperty('alignContent', 'space-around')">space-around</button>
+                            <button class="btn" onclick="setProperty('alignContent', 'stretch')">stretch</button>
+                        </div>
+                    </div>
+
+                    <!-- Gap -->
+                    <div class="control-group">
+                        <label class="control-label">
+                            <i class="bi bi-grid-3x3-gap"></i> Gap
+                        </label>
+                        <div class="slider-control">
+                            <input type="range" id="gapSlider" min="0" max="100" value="0" oninput="updateGap(this.value)">
+                            <div class="slider-value">
+                                <span>Gap:</span>
+                                <span id="gapValue">0px</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Container Dimensions -->
+                    <div class="control-group">
+                        <label class="control-label">
+                            <i class="bi bi-aspect-ratio"></i> Container Dimensions
+                        </label>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text">Width</span>
+                                    <input type="text" class="form-control" id="containerWidth" value="100%" onchange="updateDimension('width', this.value)">
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text">Height</span>
+                                    <input type="text" class="form-control" id="containerHeight" value="500px" onchange="updateDimension('minHeight', this.value)">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let itemCounter = 3;
+        let selectedItem = null;
+        let containerStyles = {
+            display: 'flex',
+            flexDirection: 'row',
+            flexWrap: 'nowrap',
+            justifyContent: 'normal',
+            alignItems: 'normal',
+            alignContent: 'normal',
+            gap: '0px',
+            width: '100%',
+            minHeight: '500px'
+        };
+
+        let itemStyles = {
+            width: '61px',
+            margin: '4px',
+            height: '450px'
+        };
+
+        let individualItemStyles = {};
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            applyItemStyles();
+            updateCode();
+        });
+
+        function applyItemStyles() {
+            const items = document.querySelectorAll('.flex-item');
+            items.forEach(item => {
+                // Apply exact dimensions
+                item.style.width = itemStyles.width;
+                item.style.height = itemStyles.height;
+                item.style.margin = itemStyles.margin;
+                // Force these to prevent flex from changing them
+                item.style.minWidth = itemStyles.width;
+                item.style.maxWidth = itemStyles.width;
+                item.style.minHeight = itemStyles.height;
+                item.style.maxHeight = itemStyles.height;
+            });
+        }
+
+        function setProperty(property, value) {
+            containerStyles[property] = value;
+            const container = document.getElementById('flexContainer');
+            container.style[property] = value;
+            
+            const buttons = event.target.parentElement.querySelectorAll('.btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            updateCode();
+        }
+
+        function updateGap(value) {
+            containerStyles.gap = value + 'px';
+            document.getElementById('flexContainer').style.gap = value + 'px';
+            document.getElementById('gapValue').textContent = value + 'px';
+            updateCode();
+        }
+
+        function updateDimension(property, value) {
+            containerStyles[property] = value;
+            document.getElementById('flexContainer').style[property] = value;
+            updateCode();
+        }
+
+        function updateItemWidth(value) {
+            itemStyles.width = value;
+            const items = document.querySelectorAll('.flex-item');
+            items.forEach(item => {
+                item.style.width = value;
+                item.style.minWidth = value;
+                item.style.maxWidth = value;
+            });
+            updateCode();
+        }
+
+        function updateItemMargin(value) {
+            itemStyles.margin = value;
+            const items = document.querySelectorAll('.flex-item');
+            items.forEach(item => {
+                item.style.margin = value;
+            });
+            updateCode();
+        }
+
+        function addFlexItem() {
+            itemCounter++;
+            const container = document.getElementById('flexContainer');
+            const newItem = document.createElement('div');
+            newItem.className = 'flex-item';
+            newItem.dataset.item = itemCounter;
+            newItem.textContent = `Item ${itemCounter}`;
+            
+            const removeBtn = document.createElement('button');
+            removeBtn.className = 'remove-btn';
+            removeBtn.textContent = '×';
+            removeBtn.onclick = function(e) { removeItem(e, this); };
+            newItem.appendChild(removeBtn);
+            
+            newItem.onclick = function() { selectItem(this); };
+            
+            // CRITICAL: Apply all size constraints
+            newItem.style.width = itemStyles.width;
+            newItem.style.height = itemStyles.height;
+            newItem.style.margin = itemStyles.margin;
+            newItem.style.minWidth = itemStyles.width;
+            newItem.style.maxWidth = itemStyles.width;
+            newItem.style.minHeight = itemStyles.height;
+            newItem.style.maxHeight = itemStyles.height;
+            
+            container.appendChild(newItem);
+            updateCode();
+            showToast('Item added successfully!', 'success');
+        }
+
+        function removeItem(event, btn) {
+            event.stopPropagation();
+            const item = btn.parentElement;
+            const itemId = item.dataset.item;
+            delete individualItemStyles[itemId];
+            item.remove();
+            
+            if (selectedItem === item) {
+                selectedItem = null;
+                document.getElementById('itemPropertiesPanel').classList.add('hidden');
+            }
+            
+            updateCode();
+            showToast('Item removed', 'info');
+        }
+
+        function resetItems() {
+            const container = document.getElementById('flexContainer');
+            container.innerHTML = '';
+            itemCounter = 3;
+            individualItemStyles = {};
+            
+            for (let i = 1; i <= 3; i++) {
+                const item = document.createElement('div');
+                item.className = 'flex-item';
+                item.dataset.item = i;
+                item.textContent = `Item ${i}`;
+                
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'remove-btn';
+                removeBtn.textContent = '×';
+                removeBtn.onclick = function(e) { removeItem(e, this); };
+                item.appendChild(removeBtn);
+                
+                item.onclick = function() { selectItem(this); };
+                item.style.width = itemStyles.width;
+                item.style.height = itemStyles.height;
+                item.style.margin = itemStyles.margin;
+                item.style.minWidth = itemStyles.width;
+                item.style.maxWidth = itemStyles.width;
+                item.style.minHeight = itemStyles.height;
+                item.style.maxHeight = itemStyles.height;
+                
+                container.appendChild(item);
+            }
+            
+            selectedItem = null;
+            document.getElementById('itemPropertiesPanel').classList.add('hidden');
+            updateCode();
+            showToast('Items reset to default', 'info');
+        }
+
+        function selectItem(item) {
+            if (selectedItem) {
+                selectedItem.classList.remove('selected');
+            }
+            
+            selectedItem = item;
+            item.classList.add('selected');
+            
+            const panel = document.getElementById('itemPropertiesPanel');
+            panel.classList.remove('hidden');
+            
+            const itemId = item.dataset.item;
+            const text = item.childNodes[0].textContent;
+            document.getElementById('selectedItemLabel').textContent = text;
+            
+            const styles = individualItemStyles[itemId] || {};
+            
+            document.getElementById('itemOrder').value = styles.order || 0;
+            document.getElementById('itemGrow').value = styles.flexGrow || 0;
+            document.getElementById('itemShrink').value = styles.flexShrink || 0;
+            document.getElementById('itemBasis').value = styles.flexBasis || 'auto';
+            
+            showToast('Item selected', 'info');
+        }
+
+        function updateItemProperty(property, value) {
+            if (!selectedItem) return;
+            
+            const itemId = selectedItem.dataset.item;
+            if (!individualItemStyles[itemId]) {
+                individualItemStyles[itemId] = {};
+            }
+            
+            individualItemStyles[itemId][property] = value;
+            selectedItem.style[property] = value;
+            updateCode();
+        }
+
+        function setItemProperty(property, value) {
+            if (!selectedItem) return;
+            
+            const itemId = selectedItem.dataset.item;
+            if (!individualItemStyles[itemId]) {
+                individualItemStyles[itemId] = {};
+            }
+            
+            individualItemStyles[itemId][property] = value;
+            selectedItem.style[property] = value;
+            
+            const buttons = event.target.parentElement.querySelectorAll('.btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            updateCode();
+        }
+
+        function resetAll() {
+            containerStyles = {
+                display: 'flex',
+                flexDirection: 'row',
+                flexWrap: 'nowrap',
+                justifyContent: 'normal',
+                alignItems: 'normal',
+                alignContent: 'normal',
+                gap: '0px',
+                width: '100%',
+                minHeight: '500px'
+            };
+            
+            const container = document.getElementById('flexContainer');
+            Object.keys(containerStyles).forEach(key => {
+                container.style[key] = containerStyles[key];
+            });
+            
+            document.getElementById('gapSlider').value = 0;
+            document.getElementById('gapValue').textContent = '0px';
+            document.getElementById('containerWidth').value = '100%';
+            document.getElementById('containerHeight').value = '500px';
+            document.getElementById('itemWidthInput').value = '61px';
+            document.getElementById('itemMarginInput').value = '4px';
+            
+            itemStyles = {
+                width: '61px',
+                margin: '4px',
+                height: '450px'
+            };
+            
+            document.querySelectorAll('.button-group .btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelectorAll('.button-group .btn:first-child').forEach(btn => {
+                btn.classList.add('active');
+            });
+            
+            resetItems();
+            showToast('All settings reset!', 'success');
+        }
+
+        function updateCode() {
+            let css = `.flex-container {\n`;
+            Object.keys(containerStyles).forEach(key => {
+                const cssKey = key.replace(/([A-Z])/g, '-$1').toLowerCase();
+                css += `  ${cssKey}: ${containerStyles[key]};\n`;
+            });
+            css += `}\n\n`;
+            
+            css += `.flex-item {\n`;
+            css += `  width: ${itemStyles.width};\n`;
+            css += `  height: ${itemStyles.height};\n`;
+            css += `  margin: ${itemStyles.margin};\n`;
+            css += `  flex-shrink: 0;\n`;
+            css += `  flex-grow: 0;\n`;
+            css += `}\n`;
+            
+            if (Object.keys(individualItemStyles).length > 0) {
+                css += `\n/* Individual item styles */\n`;
+                Object.keys(individualItemStyles).forEach(itemId => {
+                    css += `.flex-item:nth-child(${itemId}) {\n`;
+                    Object.keys(individualItemStyles[itemId]).forEach(prop => {
+                        const cssProp = prop.replace(/([A-Z])/g, '-$1').toLowerCase();
+                        css += `  ${cssProp}: ${individualItemStyles[itemId][prop]};\n`;
+                    });
+                    css += `}\n\n`;
+                });
+            }
+            
+            const items = document.querySelectorAll('.flex-item');
+            let html = `<div class="flex-container">\n`;
+            items.forEach((item) => {
+                const text = item.childNodes[0].textContent;
+                html += `  <div class="flex-item">${text}</div>\n`;
+            });
+            html += `</div>`;
+            
+            document.getElementById('cssCodeBlock').innerHTML = highlightCSS(css);
+            document.getElementById('htmlCodeBlock').innerHTML = highlightHTML(html);
+        }
+
+        function highlightCSS(code) {
+            return code
+                .replace(/([.#][\w-]+)/g, '<span class="selector">$1</span>')
+                .replace(/(\w+-?\w+)(?=:)/g, '<span class="property">$1</span>')
+                .replace(/:\s*([^;}\n]+)/g, ': <span class="value">$1</span>')
+                .replace(/\n/g, '<br>');
+        }
+
+        function highlightHTML(code) {
+            return code
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/\n/g, '<br>');
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.code-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tab + 'Code').classList.add('active');
+        }
+
+        function copyCode(type) {
+            const codeBlock = document.getElementById(type + 'CodeBlock');
+            const text = codeBlock.textContent;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('Code copied to clipboard!', 'success');
+            });
+        }
+
+        function exportCode() {
+            const css = document.getElementById('cssCodeBlock').textContent;
+            const html = document.getElementById('htmlCodeBlock').textContent;
+            
+            const fullCode = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flexbox Layout</title>
+    <style>
+${css}
+    </style>
+</head>
+<body>
+${html}
+</body>
+</html>`;
+            
+            const blob = new Blob([fullCode], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'flexbox-layout.html';
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showToast('Code exported successfully!', 'success');
+        }
+
+        function showToast(message, type) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'custom-toast';
+            
+            const icon = type === 'success' ? 'check-circle-fill' : 'info-circle-fill';
+            const color = type === 'success' ? '#28a745' : '#007bff';
+            
+            toast.innerHTML = `
+                <i class="bi bi-${icon}" style="font-size: 1.5rem; color: ${color};"></i>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
