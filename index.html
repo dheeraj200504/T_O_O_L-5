@@ -310,54 +310,61 @@
             color: #6c757d;
         }
 
-        .code-section {
+        /* Bottom Collapsible Panels */
+        .bottom-panels {
+            position: relative;
+        }
+
+        .panel-section {
             background: white;
             border-radius: 12px;
-            padding: 0;
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
             margin-bottom: 2rem;
             overflow: hidden;
         }
 
-        .code-tabs {
+        .panel-header {
+            background: #f1f3f5;
+            padding: 1rem 1.5rem;
             display: flex;
-            background: var(--bg-light);
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
             border-bottom: 2px solid var(--border-color);
         }
 
-        .code-tab {
-            padding: 1rem 2rem;
-            background: transparent;
-            border: none;
+        .panel-header h6 {
+            margin: 0;
             font-weight: 600;
-            color: #6c757d;
-            cursor: pointer;
-            transition: all 0.2s;
-            position: relative;
+            color: #333;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
         }
 
-        .code-tab.active {
-            color: var(--primary-color);
-            background: white;
+        .panel-header .chevron {
+            transition: transform 0.3s ease;
+            font-size: 1.2rem;
         }
 
-        .code-tab.active::after {
-            content: '';
-            position: absolute;
-            bottom: -2px;
-            left: 0;
-            right: 0;
-            height: 2px;
-            background: var(--primary-color);
+        .panel-header.collapsed .chevron {
+            transform: rotate(-90deg);
         }
 
-        .code-content {
-            display: none;
-            padding: 0;
+        .panel-content {
+            max-height: 2000px;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
         }
 
-        .code-content.active {
-            display: block;
+        .panel-content.collapsed {
+            max-height: 0;
+        }
+
+        .panel-inner {
+            padding: 2rem;
         }
 
         .code-header {
@@ -390,12 +397,16 @@
             overflow-x: auto;
             max-height: 400px;
             margin: 0;
+            white-space: pre;
         }
 
         .code-block .keyword { color: #ff79c6; }
         .code-block .property { color: #50fa7b; }
         .code-block .value { color: #f1fa8c; }
         .code-block .selector { color: #8be9fd; }
+        .code-block .tag { color: #ff79c6; }
+        .code-block .attr { color: #50fa7b; }
+        .code-block .string { color: #f1fa8c; }
 
         .toast-container {
             position: fixed;
@@ -427,20 +438,32 @@
             }
         }
 
-        .item-properties-panel {
-            background: white;
-            border-radius: 12px;
-            padding: 2rem;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            margin-bottom: 2rem;
-        }
-
-        .item-properties-panel.hidden {
-            display: none;
-        }
-
         .input-group-text {
             min-width: 60px;
+        }
+
+        .property-input {
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            padding: 0.625rem 0.875rem;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .property-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .info-help {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+            padding: 0.75rem;
+            background: #f9fafb;
+            border-radius: 6px;
+            border-left: 3px solid var(--primary-color);
         }
 
         @media (max-width: 768px) {
@@ -451,6 +474,20 @@
             .preview-header {
                 flex-direction: column;
                 gap: 1rem;
+            }
+
+            .preview-actions {
+                width: 100%;
+            }
+
+            .preview-actions button {
+                flex: 1;
+                margin-left: 0;
+            }
+
+            .preview-actions {
+                display: flex;
+                gap: 0.5rem;
             }
         }
     </style>
@@ -517,77 +554,117 @@
                     </div>
                 </div>
 
-                <!-- Item Properties Panel -->
-                <div class="item-properties-panel hidden" id="itemPropertiesPanel">
-                    <h5 class="mb-3"><i class="bi bi-box"></i> Flex Item Properties</h5>
-                    <p class="text-muted small mb-3">Properties for: <strong id="selectedItemLabel">-</strong></p>
+                <!-- Bottom Collapsible Panels -->
+                <div class="bottom-panels">
+                    <!-- Flex Item Properties Panel -->
+                    <div class="panel-section" id="itemPropertiesPanel">
+                        <div class="panel-header" onclick="togglePanel('itemProperties')">
+                            <h6>
+                                <i class="bi bi-box"></i>
+                                Flex Item Properties
+                            </h6>
+                            <i class="bi bi-chevron-down chevron"></i>
+                        </div>
+                        <div class="panel-content" id="itemPropertiesContent">
+                            <div class="panel-inner">
+                                <div class="info-help">
+                                    <strong>The following properties affect flexbox items.</strong><br>
+                                    <span style="color: #ca8a04;">Click an item in the flex container to modify it.</span>
+                                </div>
 
-                    <div class="control-group">
-                        <label class="control-label">
-                            <i class="bi bi-arrows-expand"></i> Order
-                        </label>
-                        <input type="number" class="form-control" id="itemOrder" value="0" onchange="updateItemProperty('order', this.value)">
-                    </div>
+                                <div class="control-group">
+                                    <label class="control-label">
+                                        <i class="bi bi-info-circle"></i> flex-grow property
+                                    </label>
+                                    <input type="text" class="property-input" id="itemGrow" value="" placeholder="e.g., 0" oninput="updateItemProperty('flexGrow', this.value)">
+                                </div>
 
-                    <div class="control-group">
-                        <label class="control-label">
-                            <i class="bi bi-arrows-expand"></i> Flex Grow
-                        </label>
-                        <input type="number" class="form-control" id="itemGrow" value="0" min="0" onchange="updateItemProperty('flexGrow', this.value)">
-                    </div>
+                                <div class="control-group">
+                                    <label class="control-label">
+                                        <i class="bi bi-info-circle"></i> flex-shrink property
+                                    </label>
+                                    <input type="text" class="property-input" id="itemShrink" value="" placeholder="e.g., 1" oninput="updateItemProperty('flexShrink', this.value)">
+                                </div>
 
-                    <div class="control-group">
-                        <label class="control-label">
-                            <i class="bi bi-arrows-collapse"></i> Flex Shrink
-                        </label>
-                        <input type="number" class="form-control" id="itemShrink" value="0" min="0" onchange="updateItemProperty('flexShrink', this.value)">
-                    </div>
+                                <div class="control-group">
+                                    <label class="control-label">
+                                        <i class="bi bi-info-circle"></i> flex-basis property
+                                    </label>
+                                    <input type="text" class="property-input" id="itemBasis" value="" placeholder="e.g., auto" oninput="updateItemProperty('flexBasis', this.value)">
+                                </div>
 
-                    <div class="control-group">
-                        <label class="control-label">
-                            <i class="bi bi-rulers"></i> Flex Basis
-                        </label>
-                        <input type="text" class="form-control" id="itemBasis" value="auto" onchange="updateItemProperty('flexBasis', this.value)">
-                    </div>
+                                <div class="control-group">
+                                    <label class="control-label">
+                                        <i class="bi bi-info-circle"></i> align-self property
+                                    </label>
+                                    <div class="button-group" id="alignSelfButtons">
+                                        <button class="btn active" onclick="setItemProperty(event, 'alignSelf', 'auto')">auto*</button>
+                                        <button class="btn" onclick="setItemProperty(event, 'alignSelf', 'flex-start')">flex-start</button>
+                                        <button class="btn" onclick="setItemProperty(event, 'alignSelf', 'flex-end')">flex-end</button>
+                                        <button class="btn" onclick="setItemProperty(event, 'alignSelf', 'center')">center</button>
+                                        <button class="btn" onclick="setItemProperty(event, 'alignSelf', 'baseline')">baseline</button>
+                                        <button class="btn" onclick="setItemProperty(event, 'alignSelf', 'stretch')">stretch</button>
+                                    </div>
+                                </div>
 
-                    <div class="control-group">
-                        <label class="control-label">
-                            <i class="bi bi-align-start"></i> Align Self
-                        </label>
-                        <div class="button-group">
-                            <button class="btn active" onclick="setItemProperty('alignSelf', 'auto')">auto</button>
-                            <button class="btn" onclick="setItemProperty('alignSelf', 'flex-start')">flex-start</button>
-                            <button class="btn" onclick="setItemProperty('alignSelf', 'flex-end')">flex-end</button>
-                            <button class="btn" onclick="setItemProperty('alignSelf', 'center')">center</button>
-                            <button class="btn" onclick="setItemProperty('alignSelf', 'baseline')">baseline</button>
-                            <button class="btn" onclick="setItemProperty('alignSelf', 'stretch')">stretch</button>
+                                <div class="control-group">
+                                    <label class="control-label">
+                                        <i class="bi bi-info-circle"></i> order property
+                                    </label>
+                                    <input type="text" class="property-input" id="itemOrder" value="" placeholder="e.g., 0" oninput="updateItemProperty('order', this.value)">
+                                </div>
+
+                                <div class="control-group">
+                                    <label class="control-label">width</label>
+                                    <input type="text" class="property-input" id="itemWidth" value="" placeholder="e.g., 100px" oninput="updateItemProperty('width', this.value)">
+                                </div>
+
+                                <div class="control-group">
+                                    <label class="control-label">height</label>
+                                    <input type="text" class="property-input" id="itemHeight" value="" placeholder="e.g., 100px" oninput="updateItemProperty('height', this.value)">
+                                </div>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Code Section -->
-                <div class="code-section">
-                    <div class="code-tabs">
-                        <button class="code-tab active" onclick="switchTab('css')">CSS</button>
-                        <button class="code-tab" onclick="switchTab('html')">HTML</button>
-                    </div>
-                    <div class="code-content active" id="cssCode">
-                        <div class="code-header">
-                            <h6>CSS Code</h6>
-                            <button class="btn btn-primary btn-sm copy-btn" onclick="copyCode('css')">
-                                <i class="bi bi-clipboard"></i> Copy
-                            </button>
+                    <!-- CSS Code Panel -->
+                    <div class="panel-section">
+                        <div class="panel-header collapsed" onclick="togglePanel('css')">
+                            <h6>
+                                <i class="bi bi-code-slash"></i>
+                                CSS
+                            </h6>
+                            <i class="bi bi-chevron-down chevron"></i>
                         </div>
-                        <pre class="code-block" id="cssCodeBlock"></pre>
-                    </div>
-                    <div class="code-content" id="htmlCode">
-                        <div class="code-header">
-                            <h6>HTML Code</h6>
-                            <button class="btn btn-primary btn-sm copy-btn" onclick="copyCode('html')">
-                                <i class="bi bi-clipboard"></i> Copy
-                            </button>
+                        <div class="panel-content collapsed" id="cssContent">
+                            <div class="code-header">
+                                <h6>CSS Code</h6>
+                                <button class="btn btn-primary btn-sm copy-btn" onclick="copyCode('css')">
+                                    <i class="bi bi-clipboard"></i> Copy
+                                </button>
+                            </div>
+                            <pre class="code-block" id="cssCodeBlock"></pre>
                         </div>
-                        <pre class="code-block" id="htmlCodeBlock"></pre>
+                    </div>
+
+                    <!-- HTML Code Panel -->
+                    <div class="panel-section">
+                        <div class="panel-header collapsed" onclick="togglePanel('html')">
+                            <h6>
+                                <i class="bi bi-filetype-html"></i>
+                                HTML
+                            </h6>
+                            <i class="bi bi-chevron-down chevron"></i>
+                        </div>
+                        <div class="panel-content collapsed" id="htmlContent">
+                            <div class="code-header">
+                                <h6>HTML Code</h6>
+                                <button class="btn btn-primary btn-sm copy-btn" onclick="copyCode('html')">
+                                    <i class="bi bi-clipboard"></i> Copy
+                                </button>
+                            </div>
+                            <pre class="code-block" id="htmlCodeBlock"></pre>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -751,6 +828,14 @@
             updateCode();
         });
 
+        function togglePanel(panelName) {
+            const header = event.currentTarget;
+            const content = document.getElementById(panelName + 'Content');
+            
+            header.classList.toggle('collapsed');
+            content.classList.toggle('collapsed');
+        }
+
         function applyItemStyles() {
             const items = document.querySelectorAll('.flex-item');
             items.forEach(item => {
@@ -795,9 +880,11 @@
             itemStyles.width = value;
             const items = document.querySelectorAll('.flex-item');
             items.forEach(item => {
-                item.style.width = value;
-                item.style.minWidth = value;
-                item.style.maxWidth = value;
+                if (!individualItemStyles[item.dataset.item] || !individualItemStyles[item.dataset.item].width) {
+                    item.style.width = value;
+                    item.style.minWidth = value;
+                    item.style.maxWidth = value;
+                }
             });
             updateCode();
         }
@@ -850,7 +937,7 @@
             
             if (selectedItem === item) {
                 selectedItem = null;
-                document.getElementById('itemPropertiesPanel').classList.add('hidden');
+                clearItemProperties();
             }
             
             updateCode();
@@ -888,7 +975,7 @@
             }
             
             selectedItem = null;
-            document.getElementById('itemPropertiesPanel').classList.add('hidden');
+            clearItemProperties();
             updateCode();
             showToast('Items reset to default', 'info');
         }
@@ -901,38 +988,98 @@
             selectedItem = item;
             item.classList.add('selected');
             
-            const panel = document.getElementById('itemPropertiesPanel');
-            panel.classList.remove('hidden');
-            
             const itemId = item.dataset.item;
-            const text = item.childNodes[0].textContent;
-            document.getElementById('selectedItemLabel').textContent = text;
-            
             const styles = individualItemStyles[itemId] || {};
             
-            document.getElementById('itemOrder').value = styles.order || 0;
-            document.getElementById('itemGrow').value = styles.flexGrow || 0;
-            document.getElementById('itemShrink').value = styles.flexShrink || 0;
-            document.getElementById('itemBasis').value = styles.flexBasis || 'auto';
+            document.getElementById('itemOrder').value = styles.order || '';
+            document.getElementById('itemGrow').value = styles.flexGrow || '';
+            document.getElementById('itemShrink').value = styles.flexShrink || '';
+            document.getElementById('itemBasis').value = styles.flexBasis || '';
+            document.getElementById('itemWidth').value = styles.width || '';
+            document.getElementById('itemHeight').value = styles.height || '';
             
-            showToast('Item selected', 'info');
+            // Update align-self buttons
+            const alignSelfButtons = document.querySelectorAll('#alignSelfButtons .btn');
+            alignSelfButtons.forEach(btn => btn.classList.remove('active'));
+            const currentAlignSelf = styles.alignSelf || 'auto';
+            alignSelfButtons.forEach(btn => {
+                const btnText = btn.textContent.trim().replace('*', '');
+                if (btnText === currentAlignSelf) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // Expand the Item Properties panel if collapsed
+            const header = document.querySelector('#itemPropertiesPanel .panel-header');
+            const content = document.getElementById('itemPropertiesContent');
+            if (header.classList.contains('collapsed')) {
+                header.classList.remove('collapsed');
+                content.classList.remove('collapsed');
+            }
+            
+            showToast('Item selected - Now you can modify its properties', 'info');
+        }
+
+        function clearItemProperties() {
+            document.getElementById('itemOrder').value = '';
+            document.getElementById('itemGrow').value = '';
+            document.getElementById('itemShrink').value = '';
+            document.getElementById('itemBasis').value = '';
+            document.getElementById('itemWidth').value = '';
+            document.getElementById('itemHeight').value = '';
+            
+            const alignSelfButtons = document.querySelectorAll('#alignSelfButtons .btn');
+            alignSelfButtons.forEach(btn => btn.classList.remove('active'));
+            alignSelfButtons[0].classList.add('active');
         }
 
         function updateItemProperty(property, value) {
-            if (!selectedItem) return;
+            if (!selectedItem) {
+                showToast('Please select an item first by clicking on it', 'info');
+                return;
+            }
             
             const itemId = selectedItem.dataset.item;
             if (!individualItemStyles[itemId]) {
                 individualItemStyles[itemId] = {};
             }
             
-            individualItemStyles[itemId][property] = value;
-            selectedItem.style[property] = value;
+            if (value.trim() === '') {
+                delete individualItemStyles[itemId][property];
+                // Reset to default if it's width or height
+                if (property === 'width') {
+                    selectedItem.style[property] = itemStyles.width;
+                    selectedItem.style.minWidth = itemStyles.width;
+                    selectedItem.style.maxWidth = itemStyles.width;
+                } else if (property === 'height') {
+                    selectedItem.style[property] = itemStyles.height;
+                    selectedItem.style.minHeight = itemStyles.height;
+                    selectedItem.style.maxHeight = itemStyles.height;
+                } else {
+                    selectedItem.style[property] = '';
+                }
+            } else {
+                individualItemStyles[itemId][property] = value;
+                selectedItem.style[property] = value;
+                
+                // Also set min/max for width and height
+                if (property === 'width') {
+                    selectedItem.style.minWidth = value;
+                    selectedItem.style.maxWidth = value;
+                } else if (property === 'height') {
+                    selectedItem.style.minHeight = value;
+                    selectedItem.style.maxHeight = value;
+                }
+            }
+            
             updateCode();
         }
 
-        function setItemProperty(property, value) {
-            if (!selectedItem) return;
+        function setItemProperty(e, property, value) {
+            if (!selectedItem) {
+                showToast('Please select an item first by clicking on it', 'info');
+                return;
+            }
             
             const itemId = selectedItem.dataset.item;
             if (!individualItemStyles[itemId]) {
@@ -942,9 +1089,9 @@
             individualItemStyles[itemId][property] = value;
             selectedItem.style[property] = value;
             
-            const buttons = event.target.parentElement.querySelectorAll('.btn');
+            const buttons = e.target.parentElement.querySelectorAll('.btn');
             buttons.forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
+            e.target.classList.add('active');
             
             updateCode();
         }
@@ -980,10 +1127,10 @@
                 height: '450px'
             };
             
-            document.querySelectorAll('.button-group .btn').forEach(btn => {
+            document.querySelectorAll('.controls-section .button-group .btn').forEach(btn => {
                 btn.classList.remove('active');
             });
-            document.querySelectorAll('.button-group .btn:first-child').forEach(btn => {
+            document.querySelectorAll('.controls-section .button-group .btn:first-child').forEach(btn => {
                 btn.classList.add('active');
             });
             
@@ -992,6 +1139,7 @@
         }
 
         function updateCode() {
+            // Generate CSS
             let css = `.flex-container {\n`;
             Object.keys(containerStyles).forEach(key => {
                 const cssKey = key.replace(/([A-Z])/g, '-$1').toLowerCase();
@@ -1019,39 +1167,18 @@
                 });
             }
             
+            // Generate HTML - PROPERLY INDENTED
             const items = document.querySelectorAll('.flex-item');
             let html = `<div class="flex-container">\n`;
             items.forEach((item) => {
-                const text = item.childNodes[0].textContent;
+                const text = item.childNodes[0].textContent.trim();
                 html += `  <div class="flex-item">${text}</div>\n`;
             });
             html += `</div>`;
             
-            document.getElementById('cssCodeBlock').innerHTML = highlightCSS(css);
-            document.getElementById('htmlCodeBlock').innerHTML = highlightHTML(html);
-        }
-
-        function highlightCSS(code) {
-            return code
-                .replace(/([.#][\w-]+)/g, '<span class="selector">$1</span>')
-                .replace(/(\w+-?\w+)(?=:)/g, '<span class="property">$1</span>')
-                .replace(/:\s*([^;}\n]+)/g, ': <span class="value">$1</span>')
-                .replace(/\n/g, '<br>');
-        }
-
-        function highlightHTML(code) {
-            return code
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/\n/g, '<br>');
-        }
-
-        function switchTab(tab) {
-            document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('.code-content').forEach(c => c.classList.remove('active'));
-            
-            event.target.classList.add('active');
-            document.getElementById(tab + 'Code').classList.add('active');
+            // Display with syntax highlighting
+            document.getElementById('cssCodeBlock').textContent = css;
+            document.getElementById('htmlCodeBlock').textContent = html;
         }
 
         function copyCode(type) {
